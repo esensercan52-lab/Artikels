@@ -1,0 +1,657 @@
+python
+import base64
+from PIL import Image
+import io
+
+# Görseli aç, boyutunu web için optimize et ve Base64'e çevir
+img = Image.open("image_hEGZAe.png").convert("RGBA")
+img.thumbnail((240, 240), Image.Resampling.LANCZOS)
+buf = io.BytesIO()
+img.save(buf, format="PNG", optimize=True)
+b64_logo = base64.b64encode(buf.getvalue()).decode("utf-8")
+
+html_template = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESEN ENGLISH - Treasure Hunt CEFR (A1-B2)</title>
+<style>
+  :root {{
+    --navy: #0f294a;
+    --red: #d9262e;
+    --gold: #f5b800;
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --green: #22c55e;
+    --text: #1e293b;
+  }}
+  * {{ box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }}
+  body {{ margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }}
+  header {{ background: var(--navy); color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--gold); flex-wrap: wrap; gap: 10px; }}
+  .brand {{ display: flex; align-items: center; gap: 12px; }}
+  .brand img {{ width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--gold); background: #fff; object-fit: cover; }}
+  .brand h1 {{ margin: 0; font-size: 1.35rem; letter-spacing: 1px; color: var(--gold); }}
+  .stats {{ display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-weight: bold; font-size: 0.9rem; }}
+  .badge {{ background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }}
+  nav {{ display: flex; justify-content: center; gap: 8px; padding: 12px; background: #fff; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }}
+  nav button {{ background: #e2e8f0; border: none; padding: 9px 16px; border-radius: 10px; font-weight: bold; cursor: pointer; color: var(--navy); transition: 0.2s; }}
+  nav button.active {{ background: var(--navy); color: var(--gold); }}
+  main {{ flex: 1; max-width: 900px; width: 100%; margin: 20px auto; padding: 0 16px; }}
+  .card {{ background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }}
+  .btn {{ background: var(--navy); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }}
+  .btn:hover {{ opacity: 0.9; }}
+  .btn-gold {{ background: var(--gold); color: var(--navy); }}
+  .btn-red {{ background: var(--red); color: #fff; }}
+  .btn-green {{ background: var(--green); color: #fff; }}
+  .stage-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; margin-top: 15px; }}
+  .stage-node {{ background: #fff; border: 3px solid #cbd5e1; border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; }}
+  .stage-node.unlocked {{ border-color: var(--navy); }}
+  .stage-node.completed {{ border-color: var(--green); background: #f0fdf4; }}
+  .stage-node.locked {{ opacity: 0.55; cursor: not-allowed; }}
+  .stage-node.boss {{ border-color: var(--red); background: #fef2f2; }}
+  .level-header {{ background: var(--navy); color: var(--gold); padding: 10px 16px; border-radius: 10px; margin-top: 24px; display: flex; justify-content: space-between; align-items: center; }}
+  .options {{ display: grid; gap: 10px; margin-top: 14px; }}
+  .opt-btn {{ text-align: left; padding: 12px 16px; border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; font-size: 1rem; }}
+  .opt-btn:hover {{ border-color: var(--navy); background: #f8fafc; }}
+  .reading-box {{ background: #f8fafc; border-left: 4px solid var(--gold); padding: 14px; border-radius: 8px; line-height: 1.7; font-size: 1.05rem; margin-bottom: 14px; }}
+  .word-click {{ cursor: pointer; border-bottom: 1px dashed var(--navy); padding: 0 2px; border-radius: 3px; }}
+  .word-click:hover {{ background: #fef08a; }}
+  .tooltip {{ background: var(--navy); color: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }}
+  .cert-box {{ border: 6px double var(--gold); background: #fffdf7; padding: 28px; text-align: center; border-radius: 16px; }}
+  .cert-box img {{ width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--navy); }}
+  .sig {{ font-family: 'Brush Script MT', cursive; font-size: 1.8rem; color: var(--navy); margin-top: 16px; }}
+  footer {{ background: var(--navy); color: #cbd5e1; text-align: center; padding: 14px; font-size: 0.85rem; margin-top: auto; border-top: 3px solid var(--red); }}
+  .hidden {{ display: none !important; }}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="data:image/png;base64,{b64_logo}" alt="ESEN ENGLISH Logo">
+    <div>
+      <h1>ESEN ENGLISH</h1>
+      <small>Oxford 3000™ & CEFR Treasure Hunt</small>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="badge" id="profileBadge">👤 Guest</div>
+    <div class="badge">❤️ <span id="hearts">5</span></div>
+    <div class="badge">⭐ <span id="xp">0</span> XP</div>
+    <div class="badge">🔥 <span id="streak">1</span> Day</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('map')">🗺️ Treasure Map (40 Stages)</button>
+  <button onclick="showTab('placement')">🎯 Placement Test</button>
+  <button onclick="showTab('saved')">📒 Saved Words (<span id="savedCount">0</span>)</button>
+  <button onclick="showTab('mistakes')">🔄 Mistake Review (<span id="mistakeCount">0</span>)</button>
+  <button onclick="showTab('profile')">👤 Profile & Backup</button>
+</nav>
+
+<main>
+  <!-- MAP TAB -->
+  <section id="tab-map">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <strong>Welcome back, <span id="welcomeName">Explorer</span>!</strong>
+        <p style="margin:4px 0 0; font-size:0.9rem; color:#475569;">Complete stages (15 Oxford 3000 words + Grammar + Reading) to unlock treasures.</p>
+      </div>
+      <button class="btn btn-gold" onclick="showTab('placement')">Skip Level (Placement Test)</button>
+    </div>
+    <div id="mapContainer"></div>
+  </section>
+
+  <!-- QUIZ / STAGE TAB -->
+  <section id="tab-stage" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn" onclick="showTab('map')">← Back to Map</button>
+        <span id="stageProgress" style="font-weight:bold; color:var(--navy);">Question 1/6</span>
+      </div>
+      <div id="grammarTip" style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px; border-radius:8px; margin-bottom:14px; font-size:0.9rem;"></div>
+      <div id="readingArea" class="hidden">
+        <div id="wordTooltip" class="tooltip hidden"></div>
+        <div id="readingText" class="reading-box"></div>
+        <button class="btn btn-gold" style="margin-bottom:12px; font-size:0.85rem;" onclick="speakCurrentReading()">🔊 Listen to Passage</button>
+      </div>
+      <h3 id="questionPrompt" style="margin-top:0;"></h3>
+      <button class="btn" style="margin-bottom:10px; font-size:0.85rem;" onclick="speakPrompt()">🔊 Pronounce</button>
+      <div id="optionsContainer" class="options"></div>
+      <div id="feedbackMsg" style="margin-top:14px; font-weight:bold;"></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE MODAL / VIEW -->
+  <section id="tab-cert" class="hidden">
+    <div class="card cert-box">
+      <img src="data:image/png;base64,{b64_logo}" alt="ESEN ENGLISH">
+      <h2 style="color:var(--navy); margin:10px 0 4px;">CERTIFICATE OF ACHIEVEMENT</h2>
+      <p style="color:var(--red); font-weight:bold; margin:0;">ESEN ENGLISH ACADEMY</p>
+      <p style="margin:18px 0 6px;">This certifies that</p>
+      <h1 id="certStudent" style="color:var(--navy); border-bottom:2px solid var(--gold); display:inline-block; padding:0 20px;">Student</h1>
+      <p id="certDetail" style="margin:14px 0; font-size:1.05rem;">has successfully completed the CEFR Level Boss Exam.</p>
+      <p id="certDate" style="font-size:0.85rem; color:#64748b;"></p>
+      <div class="sig">Salman Esen</div>
+      <div style="font-size:0.8rem; color:#475569;">Founder & English Instructor</div>
+      <p style="font-size:0.75rem; color:#94a3b8; margin-top:16px;">© 2026 Salman Esen. All Rights Reserved.</p>
+      <button class="btn btn-navy" style="margin-top:14px;" onclick="showTab('map')">Continue Adventure</button>
+    </div>
+  </section>
+
+  <!-- PLACEMENT TEST TAB -->
+  <section id="tab-placement" class="hidden">
+    <div class="card">
+      <h2>🎯 CEFR Placement / Skip Test</h2>
+      <p>Answer 8 graded questions (A1 to B2) to unlock higher levels immediately.</p>
+      <div id="placementBox"></div>
+    </div>
+  </section>
+
+  <!-- SAVED WORDS TAB -->
+  <section id="tab-saved" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">📒 Saved Words</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="startSavedQuiz()">▶ Practice Quiz</button>
+          <button class="btn" onclick="exportSavedWords()">📋 Export CSV/Text</button>
+        </div>
+      </div>
+      <div style="margin:12px 0; display:flex; gap:8px;">
+        <button class="btn" onclick="renderSaved('all')">All</button>
+        <button class="btn" onclick="renderSaved('learning')">Learning</button>
+        <button class="btn" onclick="renderSaved('mastered')">Mastered</button>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- MISTAKE REVIEW TAB -->
+  <section id="tab-mistakes" class="hidden">
+    <div class="card">
+      <h2>🔄 Mistake Review</h2>
+Kodu dikkatli kullanın.
+Practice the grammar and vocabulary questions you missed earlier.
+👤 Free Profile & Progress Backup
+Your Name:
+Save Name
+
+Progress Backup Code (Optional)
+Your progress saves automatically in this browser (localStorage). Use this code to transfer progress to another device.
+Copy Backup Code
+Load Backup Code
+
+
+© 2026 Salman Esen. All Rights Reserved. | ESEN ENGLISH
+const STAGES = [
+// A1 (1-10)
+{{ id: 1, level: "A1", title: "Greetings & To Be", grammar: "To Be (am, is, are) & Subject Pronouns", words: ["hello","name","student","teacher","friend","happy","good","morning","evening","today","yes","no","please","thanks","welcome"], reading: "Hello! My name is Tom. I am a student. Mrs. Green is my teacher. We are very happy today.", rDict: {{"hello":"merhaba","name":"isim","student":"öğrenci","teacher":"öğretmen","happy":"mutlu","today":"bugün"}}, q: [
+{{ type:"grammar", prompt:"She ___ a good English teacher.", opts:["am","is","are"], ans:1 }},
+{{ type:"vocab", prompt:"What does 'student' mean?", opts:["Öğrenci","Doktor","Yolculuk"], ans:0 }},
+{{ type:"reading", prompt:"Who is Mrs. Green?", opts:["Tom's teacher","Tom's sister","A doctor"], ans:0 }}
+]}},
+{{ id: 2, level: "A1", title: "Family & Possessives", grammar: "Possessive Adjectives (my, your, his, her) & Have got", words: ["family","mother","father","sister","brother","baby","son","daughter","husband","wife","aunt","uncle","cousin","parent","home"], reading: "This is my family. I have got one sister and one brother. My mother is at home. Her name is Anna.", rDict: {{"family":"aile","sister":"kız kardeş","brother":"erkek kardeş","mother":"anne","home":"ev"}}, q: [
+{{ type:"grammar", prompt:"I ___ got two cousins in London.", opts:["has","have","am"], ans:1 }},
+{{ type:"vocab", prompt:"Your mother's brother is your ___.", opts:["uncle","aunt","son"], ans:0 }},
+{{ type:"reading", prompt:"How many brothers has the writer got?", opts:["One","Two","None"], ans:0 }}
+]}},
+{{ id: 3, level: "A1", title: "Classroom & Articles", grammar: "Articles (a, an, the) & Demonstratives (this, that, these, those)", words: ["book","pen","pencil","desk","chair","bag","clock","door","window","map","paper","page","board","picture","computer"], reading: "Look at this classroom. There is a big map on the wall. That desk is near the window. These books are on my chair.", rDict: {{"classroom":"sınıf","map":"harita","wall":"duvar","desk":"sıra/masa","window":"pencere","books":"kitaplar"}}, q: [
+{{ type:"grammar", prompt:"She has ___ orange pencil in her bag.", opts:["a","an","these"], ans:1 }},
+{{ type:"vocab", prompt:"You write on ___.", opts:["paper","clock","door"], ans:0 }},
+{{ type:"reading", prompt:"Where is the big map?", opts:["On the wall","Under the chair","In the bag"], ans:0 }}
+]}},
+{{ id: 4, level: "A1", title: "Food & Countables", grammar: "There is / There are & Some / Any", words: ["apple","banana","bread","butter","cheese","chicken","egg","fish","meat","milk","water","tea","coffee","sugar","rice"], reading: "There is some milk in the fridge. There are three apples on the table. We haven't got any bread today.", rDict: {{"milk":"süt","fridge":"buzdolabı","apples":"elmalar","table":"masa","bread":"ekmek"}}, q: [
+{{ type:"grammar", prompt:"Are there ___ eggs in the kitchen?", opts:["some","any","a"], ans:1 }},
+{{ type:"vocab", prompt:"Which one is a drink?", opts:["Coffee","Bread","Cheese"], ans:0 }},
+{{ type:"reading", prompt:"What do they NOT have today?", opts:["Bread","Milk","Apples"], ans:0 }}
+]}},
+{{ id: 5, level: "A1", title: "Daily Routine", grammar: "Present Simple Tense & Adverbs of Frequency", words: ["wake","wash","eat","drink","walk","work","study","read","write","play","cook","clean","sleep","always","never"], reading: "I always wake up at seven o'clock. I eat breakfast and walk to school. In the evening, I read a book and never sleep late.", rDict: {{"always":"her zaman","wake up":"uyanmak","breakfast":"kahvaltı","walk":"yürümek","evening":"akşam","never":"asla"}}, q: [
+{{ type:"grammar", prompt:"He ___ to work every morning.", opts:["walk","walks","walking"], ans:1 }},
+{{ type:"vocab", prompt:"Opposite of 'always' is ___.", opts:["never","often","usually"], ans:0 }},
+{{ type:"reading", prompt:"How does the writer go to school?", opts:["Walks","By bus","By car"], ans:0 }}
+]}},
+{{ id: 6, level: "A1", title: "City & Prepositions", grammar: "Prepositions of Place & Time (in, on, at)", words: ["city","street","park","bank","hospital","hotel","airport","station","cinema","museum","shop","market","cafe","library","bridge"], reading: "The museum is on King Street. It is next to the park. We meet at the cafe at two o'clock in the afternoon.", rDict: {{"museum":"müze","street":"cadde","next to":"bitişiğinde","meet":"buluşmak","afternoon":"öğleden sonra"}}, q: [
+{{ type:"grammar", prompt:"Our train arrives ___ 5 o'clock.", opts:["in","on","at"], ans:2 }},
+{{ type:"vocab", prompt:"Planes land at the .", opts:["airport","library","bank"], ans:0 }},
+{{ type:"reading", prompt:"Where is the museum?", opts:["On King Street","At the airport","In the hotel"], ans:0 }}
+]}},
+{{ id: 7, level: "A1", title: "Actions Now", grammar: "Present Continuous Tense", words: ["run","jump","swim","dance","sing","listen","speak","watch","look","sit","stand","open","close","buy","pay"], reading: "Right now, Sarah is listening to music. Her brothers are playing football in the garden. I am watching them from the window.", rDict: {{"right now":"şu anda","listening":"dinliyor","garden":"bahçe","watching":"izliyor"}}, q: [
+{{ type:"grammar", prompt:"Look! They ___ in the pool.", opts:["swim","are swimming","swims"], ans:1 }},
+{{ type:"vocab", prompt:"When you enter a room, you ___ the door.", opts:["open","sing","pay"], ans:0 }},
+{{ type:"reading", prompt:"What is Sarah doing?", opts:["Listening to music","Playing football","Sleeping"], ans:0 }}
+]}},
+{{ id: 8, level: "A1", title: "Abilities & Rules", grammar: "Can / Can't & Imperatives", words: ["drive","ride","fly","draw","paint","help","find","give","take","put","stop","wait","turn","enter","use"], reading: "Tom can ride a bike, but he can't drive a car. Please stop at the red light. Don't use your phone here!", rDict: {{"ride":"sürmek (bisiklet)","drive":"sürmek (araba)","light":"ışık","here":"burada"}}, q: [
+{{ type:"grammar", prompt:" run in the hospital corridor!", opts:["Don't","Doesn't","Not"], ans:0 }},
+{{ type:"vocab", prompt:"Birds can ___ in the sky.", opts:["fly","drive","read"], ans:0 }},
+{{ type:"reading", prompt:"What can Tom do?", opts:["Ride a bike","Drive a car","Fly a plane"], ans:0 }}
+]}},
+{{ id: 9, level: "A1", title: "Yesterday & Past Be", grammar: "Was / Were (Past Simple of To Be)", words: ["yesterday","night","week","month","year","cold","hot","warm","sunny","rainy","tired","hungry","thirsty","sick","busy"], reading: "Yesterday was Sunday. The weather was cold and rainy. We were at home all day because my sister was sick.", rDict: {{"yesterday":"dün","weather":"hava","rainy":"yağmurlu","all day":"tüm gün","sick":"hasta"}}, q: [
+{{ type:"grammar", prompt:"They ___ very tired after the long trip.", opts:["was","were","are"], ans:1 }},
+{{ type:"vocab", prompt:"When you want water, you are .", opts:["thirsty","hungry","sunny"], ans:0 }},
+{{ type:"reading", prompt:"Why were they at home?", opts:["His sister was sick","It was hot","They were busy"], ans:0 }}
+]}},
+{{ id: 10, level: "A1", title: "A1 BOSS EXAM", isBoss: true, grammar: "Complete A1 Review (To Be, Present Simple/Continuous, Was/Were)", words: ["country","language","world","people","time","money","number","colour","animal","weather","travel","holiday","sport","music","game"], reading: "Maria is from Spain. She speaks Spanish and English. Yesterday she was in London on holiday, and now she is visiting a museum.", rDict: {{"speaks":"konuşur","holiday":"tatil","visiting":"ziyaret ediyor"}}, q: [
+{{ type:"grammar", prompt:" there any milk in the glass?", opts:["Is","Are","Were"], ans:0 }},
+{{ type:"grammar", prompt:"She ___ coffee every morning, but today she ___ tea.", opts:["drinks / is drinking","drink / drinks","is drinking / drink"], ans:0 }},
+{{ type:"reading", prompt:"Where is Maria right now?", opts:["In a museum","In Spain","At the airport"], ans:0 }}
+]}},
+// A2 (11-20)
+{{ id: 11, level: "A2", title: "Past Adventures", grammar: "Past Simple Tense (Regular & Irregular Verbs)", words: ["adventure","arrive","leave","decide","discover","explore","forget","happen","invite","journey","lose","return","stay","visit","wonderful"], reading: "Last summer, we visited an ancient castle. We arrived early and explored every room. Unfortunately, I lost my camera before we returned.", rDict: {{"ancient":"antik","castle":"kale","arrived":"vardık","explored":"keşfettik","unfortunately":"maalesef","lost":"kaybettim"}}, q: [
+{{ type:"grammar", prompt:"They ___ to Paris two years ago.", opts:["go","went","gone"], ans:1 }},
+{{ type:"vocab", prompt:"To find something for the first time is to ___.", opts:["discover","forget","leave"], ans:0 }},
+{{ type:"reading", prompt:"What happened before they returned?", opts:["The writer lost a camera","It rained","They arrived late"], ans:0 }}
+]}},
+{{ id: 12, level: "A2", title: "Interrupted Actions", grammar: "Past Continuous Tense (When / While)", words: ["accident","alarm","asleep","blow","break","burn","catch","climb","cry","drop","fall","hide","hit","noise","suddenly"], reading: "While I was cooking dinner, the fire alarm suddenly rang. My brother was sleeping upstairs when he heard the loud noise.", rDict: {{"while":"-iken","suddenly":"aniden","rang":"çaldı","upstairs":"üst katta","loud":"yüksek sesli"}}, q: [
+{{ type:"grammar", prompt:"I ___ TV when the phone rang.", opts:["watched","was watching","am watching"], ans:1 }},
+{{ type:"vocab", prompt:"When a glass hits the floor, it can ___.", opts:["break","climb","hide"], ans:0 }},
+{{ type:"reading", prompt:"What was the brother doing when the alarm rang?", opts:["Sleeping","Cooking","Reading"], ans:0 }}
+]}},
+{{ id: 13, level: "A2", title: "Future Plans", grammar: "Will vs. Be Going To", words: ["arrange","calendar","celebrate","concert","event","expect","future","guest","hope","intend","meeting","organize","plan","prepare","promise"], reading: "We are going to celebrate my father's birthday tomorrow. I have already bought a cake. I think everyone will have a great time.", rDict: {{"celebrate":"kutlamak","tomorrow":"yarın","already":"çoktan","everyone":"herkes"}}, q: [
+{{ type:"grammar", prompt:"Look at those dark clouds! It ___ rain.", opts:["will","is going to","rains"], ans:1 }},
+{{ type:"vocab", prompt:"A person invited to a party is a ___.", opts:["guest","event","calendar"], ans:0 }},
+{{ type:"reading", prompt:"What have they already bought?", opts:["A cake","Tickets","Flowers"], ans:0 }}
+]}},
+{{ id: 14, level: "A2", title: "Comparing Things", grammar: "Comparatives & Superlatives", words: ["attractive","awful","brilliant","cheap","comfortable","crowded","dangerous","enormous","expensive","heavy","modern","narrow","noisy","polite","quiet"], reading: "The blue sofa is more comfortable than the red chair. However, the green sofa is the most expensive item in the whole shop.", rDict: {{"comfortable":"rahat","however":"ancak","item":"eşya","whole":"bütün"}}, q: [
+{{ type:"grammar", prompt:"Mount Everest is ___ mountain in the world.", opts:["higher","the highest","most high"], ans:1 }},
+{{ type:"vocab", prompt:"Very big means ___.", opts:["enormous","narrow","cheap"], ans:0 }},
+{{ type:"reading", prompt:"Which item is the most expensive?", opts:["The green sofa","The blue sofa","The red chair"], ans:0 }}
+]}},
+{{ id: 15, level: "A2", title: "Rules & Advice", grammar: "Modals (Must, Have to, Should, May, Might)", words: ["advice","allow","attend","careful","choice","continue","degree","exam","fail","follow","health","improve","medicine","permission","rule"], reading: "You should study hard if you want to pass the exam. Students must wear a uniform at school, and they mustn't use phones in class.", rDict: {{"pass":"geçmek","wear":"giymek","uniform":"üniforma"}}, q: [
+{{ type:"grammar", prompt:"You look sick. You ___ see a doctor.", opts:["should","might not","have"], ans:0 }},
+{{ type:"vocab", prompt:"To get better at something is to ___.", opts:["improve","fail","allow"], ans:0 }},
+{{ type:"reading", prompt:"What is forbidden in class?", opts:["Using phones","Wearing a uniform","Studying"], ans:0 }}
+]}},
+{{ id: 16, level: "A2", title: "Life Experiences", grammar: "Present Perfect Tense (Just, Already, Yet, Ever, Never)", words: ["abroad","achieve","award","century","competition","culture","experience","famous","foreign","island","medal","ocean","prize","record","success"], reading: "Have you ever travelled abroad? Sarah has already visited twelve foreign countries, but she hasn't been to Japan yet.", rDict: {{"abroad":"yurt dışı","foreign":"yabancı","countries":"ülkeler"}}, q: [
+{{ type:"grammar", prompt:"I haven't finished my homework ___.", opts:["already","yet","ever"], ans:1 }},
+{{ type:"vocab", prompt:"Land surrounded by water is an ___.", opts:["island","ocean","award"], ans:0 }},
+{{ type:"reading", prompt:"Has Sarah visited Japan?", opts:["No, not yet","Yes, twice","Yes, last year"], ans:0 }}
+]}},
+{{ id: 17, level: "A2", title: "Hobbies & Verbs", grammar: "Gerunds & Infinitives (like doing / want to do)", words: ["activity","artist","audience","cartoon","channel","collect","comedy","dancing","drawing","enjoy","fashion","instrument","painting","perform","prefer"], reading: "My sister enjoys painting landscapes in her free time. She wants to become a famous artist one day. I prefer playing the guitar.", rDict: {{"enjoys":"keyif alır","landscapes":"manzaralar","become":"olmak","prefer":"tercih ederim"}}, q: [
+{{ type:"grammar", prompt:"They decided ___ a new car next month.", opts:["buying","to buy","buy"], ans:1 }},
+{{ type:"vocab", prompt:"People watching a show are the ___.", opts:["audience","cartoon","channel"], ans:0 }},
+{{ type:"reading", prompt:"What does the sister want to become?", opts:["A famous artist","A musician","An actor"], ans:0 }}
+]}},
+{{ id: 18, level: "A2", title: "Conditions & Results", grammar: "Zero & First Conditional (Type 0 & Type 1)", words: ["boil","climate","cloud","degree","dry","earth","energy","environment","freeze","heat","ice","melt","nature","pollution","temperature"], reading: "If you heat ice, it melts into water. Also, if we protect the environment today, our planet will be cleaner in the future.", rDict: {{"heat":"ısıtmak","melts":"erir","protect":"korumak","environment":"çevre"}}, q: [
+{{ type:"grammar", prompt:"If it rains tomorrow, we ___ at home.", opts:["stay","will stay","stayed"], ans:1 }},
+{{ type:"vocab", prompt:"When water reaches 100°C, it begins to ___.", opts:["boil","freeze","melt"], ans:0 }},
+{{ type:"reading", prompt:"What happens if you heat ice?", opts:["It melts","It freezes","It disappears"], ans:0 }}
+]}},
+{{ id: 19, level: "A2", title: "Quantities & Indefinites", grammar: "Too, Enough, A few, A little & Indefinite Pronouns", words: ["amount","anybody","anything","anywhere","bit","bottle","bowl","cup","empty","enough","full","nobody","nothing","plenty","somewhere"], reading: "There is a little sugar in the bowl, but not enough for a cake. Nobody is in the kitchen right now, so let's go somewhere quiet.", rDict: {{"sugar":"şeker","bowl":"kase","enough":"yeterli","nobody":"hiç kimse"}}, q: [
+{{ type:"grammar", prompt:"This coffee is ___ hot to drink right now.", opts:["too","enough","a few"], ans:0 }},
+{{ type:"vocab", prompt:"Having nothing inside means ___.", opts:["empty","full","plenty"], ans:0 }},
+{{ type:"reading", prompt:"Why can't they make a cake?", opts:["Not enough sugar","No oven","Kitchen is crowded"], ans:0 }}
+]}},
+{{ id: 20, level: "A2", title: "A2 BOSS EXAM", isBoss: true, grammar: "Complete A2 Review (Past Simple/Cont., Comparatives, Present Perfect, Type 1)", words: ["ability","advantage","article","business","career","colleague","customer","department","design","document","earn","manager","offer","project","salary"], reading: "David has worked at this company for two years. Yesterday he finished a big project, and his manager is going to offer him a better salary.", rDict: {{"company":"şirket","finished":"bitirdi","manager":"yönetici","salary":"maaş"}}, q: [
+{{ type:"grammar", prompt:"While she ___ to the office, she met an old friend.", opts:["walked","was walking","has walked"], ans:1 }},
+{{ type:"grammar", prompt:"If he works hard, he ___ a promotion.", opts:["gets","will get","got"], ans:1 }},
+{{ type:"reading", prompt:"What is David's manager going to offer him?", opts:["A better salary","A new car","A holiday"], ans:0 }}
+]}},
+// B1 (21-30)
+{{ id: 21, level: "B1", title: "Time & Duration", grammar: "Present Perfect (For / Since) vs. Past Simple", words: ["achievement","ambition","analyse","apply","background","candidate","challenge","confident","contract","decade","employer","experience","graduate","interview","qualification"], reading: "Helen has worked as a software engineer since 2021. She graduated from university five years ago and has gained valuable experience.", rDict: {{"since":"-den beri","graduated":"mezun oldu","gained":"kazandı","valuable":"değerli"}}, q: [
+{{ type:"grammar", prompt:"We have lived in this city ___ ten years.", opts:["since","for","ago"], ans:1 }},
+{{ type:"vocab", prompt:"A person applying for a job is a ___.", opts:["candidate","decade","contract"], ans:0 }},
+{{ type:"reading", prompt:"When did Helen graduate?", opts:["Five years ago","In 2021","Last month"], ans:0 }}
+]}},
+{{ id: 22, level: "B1", title: "Ongoing Actions", grammar: "Present Perfect Continuous & Past Perfect", words: ["attempt","concentrate","confirm","connect","delay","deliver","effort","emergency","exhausted","investigate","manage","notice","progress","realize","recover"], reading: "The researchers have been investigating the issue all morning. By the time the director arrived, they had already found the main cause.", rDict: {{"investigating":"araştırıyor","issue":"sorun","by the time":"-dığı sırada","cause":"sebep"}}, q: [
+{{ type:"grammar", prompt:"When I arrived at the station, the train ___ already ___.", opts:["has / left","had / left","was / leaving"], ans:1 }},
+{{ type:"vocab", prompt:"Extremely tired means ___.", opts:["exhausted","confident","eager"], ans:0 }},
+{{ type:"reading", prompt:"What had the researchers done before the director arrived?", opts:["Found the main cause","Left the lab","Cancelled the meeting"], ans:0 }}
+]}},
+{{ id: 23, level: "B1", title: "How Things Are Made", grammar: "Passive Voice (Present & Past Simple)", words: ["construct","create","design","develop","distribute","export","factory","import","industry","invent","manufacture","material","process","produce","quality"], reading: "Thousands of electric cars are produced in this factory every month. The first prototype was designed by a team of young engineers in 2019.", rDict: {{"produced":"üretilir","prototype":"ilk örnek","designed":"tasarlandı"}}, q: [
+{{ type:"grammar", prompt:"The telephone ___ by Alexander Graham Bell.", opts:["invented","was invented","is inventing"], ans:1 }},
+{{ type:"vocab", prompt:"To send goods to another country is to ___.", opts:["export","import","construct"], ans:0 }},
+{{ type:"reading", prompt:"Who designed the first prototype?", opts:["Young engineers","Factory workers","A foreign firm"], ans:0 }}
+]}},
+{{ id: 24, level: "B1", title: "Imaginary Worlds", grammar: "Second Conditional (Type 2)", words: ["affect","alternative","benefit","community","donate","economy","educate","encourage","freedom","generous","global","justice","poverty","responsibility","volunteer"], reading: "If I won a million dollars, I would donate half of it to education charities. Many children would have better opportunities if schools had more resources.", rDict: {{"donate":"bağışlamak","charities":"hayır kurumları","opportunities":"fırsatlar","resources":"kaynaklar"}}, q: [
+{{ type:"grammar", prompt:"If she ___ more free time, she would learn Spanish.", opts:["has","had","would have"], ans:1 }},
+{{ type:"vocab", prompt:"Working without pay to help others is to ___.", opts:["volunteer","affect","benefit"], ans:0 }},
+{{ type:"reading", prompt:"What would the writer do with half the money?", opts:["Donate to education charities","Buy a house","Travel the world"], ans:0 }}
+]}},
+{{ id: 25, level: "B1", title: "Past Habits", grammar: "Used to / Didn't use to", words: ["childhood","custom","entertainment","generation","historic","lifestyle","memory","neighbourhood","ordinary","popular","previous","routine","tradition","typical","village"], reading: "My grandparents used to live in a small mountain village. People didn't use to have smartphones, so neighbours spent evenings talking together.", rDict: {{"used to":"eskiden yapardı","village":"köy","neighbours":"komşular","spent":"geçirirdi"}}, q: [
+{{ type:"grammar", prompt:"He ___ play tennis every weekend, but now he is too busy.", opts:["used to","use to","is used"], ans:0 }},
+{{ type:"vocab", prompt:"The period of being a child is ___.", opts:["childhood","generation","custom"], ans:0 }},
+{{ type:"reading", prompt:"How did neighbours spend evenings?", opts:["Talking together","Watching TV","Using smartphones"], ans:0 }}
+]}},
+{{ id: 26, level: "B1", title: "Defining People & Places", grammar: "Defining Relative Clauses (who, which, that, where)", words: ["architect","author","celebrity","client","journalist","lawyer","location","musician","officer","photographer","politician","professor","scientist","stranger","witness"], reading: "A journalist is a person who writes news articles for newspapers or websites. This is the studio where she records her weekly podcast.", rDict: {{"journalist":"gazeteci","articles":"makaleler","records":"kaydeder"}}, q: [
+{{ type:"grammar", prompt:"That is the restaurant ___ we had dinner last night.", opts:["which","where","who"], ans:1 }},
+{{ type:"vocab", prompt:"Someone who saw an event or crime is a ___.", opts:["witness","client","lawyer"], ans:0 }},
+{{ type:"reading", prompt:"What does the journalist record in the studio?", opts:["Her weekly podcast","A movie","A song"], ans:0 }}
+]}},
+{{ id: 27, level: "B1", title: "Reporting News", grammar: "Reported Speech (Basic Tense Shifts)", words: ["admit","announce","apologize","argue","claim","complain","convince","deny","explain","mention","persuade","recommend","refuse","remind","warn"], reading: "The weather forecast announced that a heavy storm would hit the coast. Local authorities warned residents that they should stay indoors.", rDict: {{"forecast":"tahmin","storm":"fırtına","coast":"sahil","authorities":"yetkililer","indoors":"kapalı alanda"}}, q: [
+{{ type:"grammar", prompt:"Tom said, 'I am tired.' -> Tom said that he ___ tired.", opts:["is","was","will be"], ans:1 }},
+{{ type:"vocab", prompt:"To say you are sorry is to ___.", opts:["apologize","deny","claim"], ans:0 }},
+{{ type:"reading", prompt:"What did authorities warn residents to do?", opts:["Stay indoors","Go to the coast","Drive away"], ans:0 }}
+]}},
+{{ id: 28, level: "B1", title: "Checking Information", grammar: "Question Tags", words: ["accurate","attitudes","behaviour","capable","curious","determined","embarrassed","enthusiastic","honest","impressive","innocent","nervous","patient","reliable","sensible"], reading: "You have met our new colleague, haven't you? She seems very reliable and enthusiastic about the project, doesn't she?", rDict: {{"seems":"görünüyor","reliable":"güvenilir","enthusiastic":"hevesli"}}, q: [
+{{ type:"grammar", prompt:"She speaks French fluently, ___?", opts:["doesn't she","isn't she","hasn't she"], ans:0 }},
+{{ type:"vocab", prompt:"Someone you can always trust is ___.", opts:["reliable","nervous","curious"], ans:0 }},
+{{ type:"reading", prompt:"How does the new colleague seem?", opts:["Reliable and enthusiastic","Nervous and shy","Tired"], ans:0 }}
+]}},
+{{ id: 29, level: "B1", title: "Necessity & Permission", grammar: "Advanced Modals (Mustn't vs. Don't have to, Be able to)", words: ["access","admission","approval","authority","ban","border","citizen","crime","duty","essential","fine","illegal","obey","penalty","regulation"], reading: "Visitors don't have to buy a ticket on Sundays because entry is free. However, you mustn't touch any of the historic paintings inside.", rDict: {{"entry":"giriş","however":"ancak","touch":"dokunmak"}}, q: [
+{{ type:"grammar", prompt:"Tomorrow is a holiday, so we ___ wake up early.", opts:["mustn't","don't have to","can't"], ans:1 }},
+{{ type:"vocab", prompt:"Against the law means ___.", opts:["illegal","essential","innocent"], ans:0 }},
+{{ type:"reading", prompt:"Why don't visitors need a ticket on Sundays?", opts:["Entry is free","The museum is closed","Only members enter"], ans:0 }}
+]}},
+{{ id: 30, level: "B1", title: "B1 BOSS EXAM", isBoss: true, grammar: "Complete B1 Review (Present/Past Perfect, Passive, Type 2, Reported Speech)", words: ["analysis","consequence","consumer","currency","demand","discount","economic","exchange","financial","growth","investment","profit","purchase","resource","supply"], reading: "If global demand increased rapidly, prices would rise. Economists announced that several companies had already adjusted their supply chains.", rDict: {{"rapidly":"hızlıca","announced":"duyurdu","adjusted":"ayarladı","supply chains":"tedarik zincirleri"}}, q: [
+{{ type:"grammar", prompt:"This bridge ___ over a hundred years ago.", opts:["built","was built","has built"], ans:1 }},
+{{ type:"grammar", prompt:"If I ___ you, I would accept that job offer.", opts:["am","was","were"], ans:2 }},
+{{ type:"reading", prompt:"What did companies adjust?", opts:["Their supply chains","Their logos","Their working hours"], ans:0 }}
+]}},
+// B2 (31-40)
+{{ id: 31, level: "B2", title: "Future Milestones", grammar: "Future Continuous & Future Perfect Tense", words: ["accomplish","advance","anticipate","automate","breakthrough","capacity","era","evolve","forecast","implement","innovation","milestone","phase","potential","transform"], reading: "By 2035, renewable energy will have replaced fossil fuels in many regions. At this time next year, engineers will be testing the new solar grid.", rDict: {{"renewable":"yenilenebilir","replaced":"yerini almış olacak","grid":"şebeke"}}, q: [
+{{ type:"grammar", prompt:"By next June, she ___ her doctoral thesis.", opts:["will finish","will have finished","is finishing"], ans:1 }},
+{{ type:"vocab", prompt:"An important discovery or development is a ___.", opts:["breakthrough","milestone","phase"], ans:0 }},
+{{ type:"reading", prompt:"What will engineers be doing this time next year?", opts:["Testing the new solar grid","Building a dam","Mining coal"], ans:0 }}
+]}},
+{{ id: 32, level: "B2", title: "Causatives & Passive", grammar: "Advanced Passive & Causatives (have/get something done)", words: ["architecture","assemble","assess","component","construct","contractor","defect","enhance","facility","inspect","install","maintain","modify","renovate","structure"], reading: "We are having our office renovated this month. All electrical components must be inspected by a certified engineer before the building reopens.", rDict: {{"renovated":"yenilenmiş","inspected":"denetlenmeli","certified":"sertifikalı"}}, q: [
+{{ type:"grammar", prompt:"I need to ___ my car ___ before our road trip.", opts:["have / serviced","has / service","having / serviced"], ans:0 }},
+{{ type:"vocab", prompt:"To examine something carefully for faults is to ___.", opts:["inspect","assemble","modify"], ans:0 }},
+{{ type:"reading", prompt:"Who must inspect the electrical components?", opts:["A certified engineer","The office manager","The cleaner"], ans:0 }}
+]}},
+{{ id: 33, level: "B2", title: "Past Regrets & Conditionals", grammar: "Third Conditional (Type 3) & Mixed Conditionals", words: ["alter","consequence","crucial","eliminate","error","evaluate","failure","flaw","incident","inevitable","neglect","outcome","overlook","prevent","severe"], reading: "If the crew had noticed the technical flaw earlier, they would have prevented the system failure. Consequently, the launch was delayed.", rDict: {{"crew":"ekip","flaw":"kusur/hata","prevented":"önlerdi","consequently":"sonuç olarak"}}, q: [
+{{ type:"grammar", prompt:"If she ___ harder, she would have passed the exam.", opts:["studied","had studied","would study"], ans:1 }},
+{{ type:"vocab", prompt:"Certain to happen and impossible to avoid is ___.", opts:["inevitable","crucial","severe"], ans:0 }},
+{{ type:"reading", prompt:"Why was the launch delayed?", opts:["A technical flaw caused system failure","Bad weather","Lack of funding"], ans:0 }}
+]}},
+{{ id: 34, level: "B2", title: "Wishes & Regrets", grammar: "Wish Clauses (I wish / If only)", words: ["acknowledge","anxious","ashamed","bitter","compromise","desperate","disappointed","frustrated","hesitate","mature","overcome","regret","relieve","sympathy","urge"], reading: "I wish I had listened to your advice last week. If only we could find a fair compromise that satisfies both departments.", rDict: {{"advice":"tavsiye","compromise":"uzlaşma","satisfies":"tatmin eden"}}, q: [
+{{ type:"grammar", prompt:"I wish I ___ taller so I could play basketball better.", opts:["am","were","will be"], ans:1 }},
+{{ type:"vocab", prompt:"An agreement where both sides give up something is a ___.", opts:["compromise","regret","sympathy"], ans:0 }},
+{{ type:"reading", prompt:"What does the speaker wish for the future?", opts:["Finding a fair compromise","Changing jobs","Taking a vacation"], ans:0 }}
+]}},
+{{ id: 35, level: "B2", title: "Deductions in the Past", grammar: "Modals in the Past (must have, might have, should have)", words: ["allege","apparent","assume","clue","contradict","convince","deduce","evidence","genuine","imply","motive","mystery","suspect","theory","witness"], reading: "The window was locked from the inside, so the thief must have entered through the roof. Detectives say he might have had an accomplice.", rDict: {{"locked":"kilitli","thief":"hırsız","entered":"girmiş olmalı","accomplice":"suç ortağı"}}, q: [
+{{ type:"grammar", prompt:"She isn't answering her phone; she ___ left it at home.", opts:["must have","can't","should"], ans:0 }},
+{{ type:"vocab", prompt:"Facts or signs that prove something is true are ___.", opts:["evidence","motive","theory"], ans:0 }},
+{{ type:"reading", prompt:"How do detectives think the thief entered?", opts:["Through the roof","Through the window","Through the front door"], ans:0 }}
+]}},
+{{ id: 36, level: "B2", title: "Complex Clauses", grammar: "Non-defining Relative Clauses & Participle Clauses", words: ["abundant","biodiversity","conservation","ecosystem","endangered","extinction","habitat","marine","preserve","species","sustainable","threaten","tropical","urban","wildlife"], reading: "The Amazon rainforest, which covers much of South America, is home to millions of species. Having lost vast areas to logging, it requires urgent conservation.", rDict: {{"rainforest":"yağmur ormanı","covers":"kaplar","vast":"geniş","conservation":"koruma"}}, q: [
+{{ type:"grammar", prompt:"Dr. Evans, ___ research won a Nobel Prize, will speak tonight.", opts:["who","whose","that"], ans:1 }},
+{{ type:"vocab", prompt:"The natural home of an animal or plant is its ___.", opts:["habitat","species","extinction"], ans:0 }},
+{{ type:"reading", prompt:"What does the Amazon rainforest require?", opts:["Urgent conservation","More logging","Urban expansion"], ans:0 }}
+]}},
+{{ id: 37, level: "B2", title: "Reporting Verbs", grammar: "Advanced Reported Speech (suggest, deny, warn, accuse)", words: ["accuse","advocate","boast","confess","criticize","declare","deny","emphasize","insist","object","propose","recall","reveal","urge","verify"], reading: "The minister denied having any knowledge of the leaked report. Meanwhile, opposition leaders insisted on launching an independent investigation.", rDict: {{"denied":"reddetti","leaked":"sızdırılmış","meanwhile":"bu sırada","investigation":"soruşturma"}}, q: [
+{{ type:"grammar", prompt:"He denied ___ the confidential files.", opts:["to steal","stealing","stole"], ans:1 }},
+{{ type:"vocab", prompt:"To admit that you did something wrong is to ___.", opts:["confess","boast","verify"], ans:0 }},
+{{ type:"reading", prompt:"What did opposition leaders insist on?", opts:["An independent investigation","Resigning","Cancelling the vote"], ans:0 }}
+]}},
+{{ id: 38, level: "B2", title: "Dramatic Emphasis", grammar: "Inversion (Not only... but also, Never have I, Seldom)", words: ["admire","astonishing","courage","dedication","extraordinary","flourish","triumph","noble","obstacle","persevere","phenomenon","remarkable","resilient","spectacular","victory"], reading: "Not only did the team break the world record, but they also inspired millions of young athletes. Never before had spectators witnessed such a spectacular victory.", rDict: {{"inspired":"ilham verdi","spectators":"seyirciler","witnessed":"tanık oldu"}}, q: [
+{{ type:"grammar", prompt:"Never ___ such a breathtaking performance.", opts:["I have seen","have I seen","I saw"], ans:1 }},
+{{ type:"vocab", prompt:"Able to recover quickly from difficulties is .", opts:["resilient","noble","astonishing"], ans:0 }},
+{{ type:"reading", prompt:"What did the team achieve besides breaking the record?", opts:["Inspired young athletes","Won a silver medal","Retired early"], ans:0 }}
+]}},
+{{ id: 39, level: "B2", title: "Academic Linking", grammar: "Advanced Conjunctions (Despite, In spite of, Whereas, Therefore)", words: ["adequate","bias","coherent","compile","contend","criterion","data","diminish","hypothesis","interpret","methodology","objective","phenomenon","statistic","valid"], reading: "Despite facing severe budget cuts, the laboratory completed the clinical trial on time. Whereas previous studies were inconclusive, this data provides valid proof.", rDict: {{"despite":"-e rağmen","severe":"ciddi","inconclusive":"sonuçsuz","valid":"geçerli"}}, q: [
+{{ type:"grammar", prompt:" the heavy rain, the outdoor concert continued.", opts:["Although","Despite","Whereas"], ans:1 }},
+{{ type:"vocab", prompt:"Based on facts rather than personal feelings is ___.", opts:["objective","bias","valid"], ans:0 }},
+{{ type:"reading", prompt:"How did this study differ from previous ones?", opts:["It provided valid proof","It was cancelled","It had a larger budget"], ans:0 }}
+]}},
+{{ id: 40, level: "B2", title: "B2 GRAND MASTER EXAM", isBoss: true, grammar: "Complete B2 Mastery (Future Perfect, Causatives, Type 3, Modals in Past, Inversion)", words: ["authority","civilization","consensus","controversy","democracy","diplomacy","ethics","governance","ideology","legislation","liberty","policy","reform","sovereignty","treaty"], reading: "Had diplomats reached a consensus earlier, the crisis could have been avoided. Not only does international cooperation promote stability, but it also safeguards global prosperity.", rDict: {{"consensus":"fikir birliği","crisis":"kriz","cooperation":"iş birliği","prosperity":"refah"}}, q: [
+{{ type:"grammar", prompt:"Not only ___ the policy effective, but it also saved millions.", opts:["was","it was","were"], ans:0 }},
+{{ type:"grammar", prompt:"By 2030, scientists ___ a cure for several genetic diseases.", opts:["will discover","will have discovered","discovered"], ans:1 }},
+{{ type:"reading", prompt:"What could have prevented the crisis?", opts:["Reaching a consensus earlier","More military action","Ignoring the treaty"], ans:0 }}
+]}}
+];
+let state = JSON.parse(localStorage.getItem("esen_english_v1")) || {{
+name: "Explorer",
+xp: 0,
+hearts: 5,
+streak: 1,
+unlocked: 1,
+completed: [],
+savedWords: [],
+mistakes: []
+}};
+let currentStage = null;
+let currentQIndex = 0;
+function saveState() {{
+localStorage.setItem("esen_english_v1", JSON.stringify(state));
+updateHeader();
+}}
+function updateHeader() {{
+document.getElementById("profileBadge").textContent = "👤 " + state.name;
+document.getElementById("welcomeName").textContent = state.name;
+document.getElementById("hearts").textContent = state.hearts;
+document.getElementById("xp").textContent = state.xp;
+document.getElementById("streak").textContent = state.streak;
+document.getElementById("savedCount").textContent = state.savedWords.length;
+document.getElementById("mistakeCount").textContent = state.mistakes.length;
+}}
+function showTab(tab) {{
+["map","stage","cert","placement","saved","mistakes","profile"].forEach(t => {{
+document.getElementById("tab-" + t).classList.add("hidden");
+}});
+document.getElementById("tab-" + tab).classList.remove("hidden");
+if (tab === "map") renderMap();
+if (tab === "saved") renderSaved("all");
+if (tab === "mistakes") renderMistakes();
+if (tab === "placement") startPlacement();
+if (tab === "profile") document.getElementById("nameInput").value = state.name;
+}}
+function renderMap() {{
+const container = document.getElementById("mapContainer");
+container.innerHTML = "";
+["A1","A2","B1","B2"].forEach(lvl => {{
+const hdr = document.createElement("div");
+hdr.className = "level-header";
+hdr.innerHTML = <strong>CEFR Level ${{lvl}}</strong><span>Stages ${{lvl === 'A1' ? '1-10' : lvl === 'A2' ? '11-20' : lvl === 'B1' ? '21-30' : '31-40'}}</span>;
+container.appendChild(hdr);
+const grid = document.createElement("div");
+grid.className = "stage-grid";
+STAGES.filter(s => s.level === lvl).forEach(st => {{
+const isUnlocked = st.id <= state.unlocked;
+const isDone = state.completed.includes(st.id);
+const node = document.createElement("div");
+node.className = stage-node ${{isUnlocked ? 'unlocked' : 'locked'}} ${{isDone ? 'completed' : ''}} ${{st.isBoss ? 'boss' : ''}};
+node.innerHTML = <div style="font-size:1.5rem;">${{st.isBoss ? '👑' : isDone ? '✅' : isUnlocked ? '🗺️' : '🔒'}}</div> <div style="font-weight:bold; margin:4px 0;">Stage ${{st.id}}</div> <div style="font-size:0.8rem; color:#475569;">${{st.title}}</div> <div style="font-size:0.72rem; color:#0f294a; margin-top:4px;">15 Oxford Words</div>;
+if (isUnlocked) node.onclick = () => startStage(st.id);
+grid.appendChild(node);
+}});
+container.appendChild(grid);
+}});
+}}
+function speak(text) {{
+if ('speechSynthesis' in window) {{
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text);
+u.lang = "en-US";
+window.speechSynthesis.speak(u);
+}}
+}}
+function startStage(id) {{
+currentStage = STAGES.find(s => s.id === id);
+currentQIndex = 0;
+showTab("stage");
+renderQuestion();
+}}
+function renderQuestion() {{
+const qObj = currentStage.q[currentQIndex];
+document.getElementById("stageProgress").textContent = Stage ${{currentStage.id}} (${{currentStage.level}}) • Question ${{currentQIndex + 1}}/${{currentStage.q.length}};
+document.getElementById("grammarTip").innerHTML = <strong>📘 Grammar Focus:</strong> ${{currentStage.grammar}}<br><strong>📚 Oxford 3000 Words (15):</strong> ${{currentStage.words.join(", ")}};
+document.getElementById("feedbackMsg").textContent = "";
+const rArea = document.getElementById("readingArea");
+const rText = document.getElementById("readingText");
+document.getElementById("wordTooltip").classList.add("hidden");
+if (qObj.type === "reading") {{
+rArea.classList.remove("hidden");
+const tokens = currentStage.reading.split(/(\b[a-zA-Z]+\b)/);
+rText.innerHTML = tokens.map(tok => {{
+const low = tok.toLowerCase();
+if (currentStage.rDict[low]) {{
+return <span class="word-click" onclick="showWordMeaning('${{low}}', '${{currentStage.rDict[low]}}')">${{tok}}</span>;
+}}
+return tok;
+}}).join("");
+}} else {{
+rArea.classList.add("hidden");
+}}
+document.getElementById("questionPrompt").textContent = qObj.prompt;
+const optsDiv = document.getElementById("optionsContainer");
+optsDiv.innerHTML = "";
+qObj.opts.forEach((opt, idx) => {{
+const b = document.createElement("button");
+b.className = "opt-btn";
+b.textContent = opt;
+b.onclick = () => checkAnswer(idx);
+optsDiv.appendChild(b);
+}});
+}}
+function showWordMeaning(word, tr) {{
+speak(word);
+const tip = document.getElementById("wordTooltip");
+tip.classList.remove("hidden");
+tip.innerHTML = <span><strong>${{word}}</strong> = ${{tr}}</span> <button class="btn btn-gold" style="padding:4px 10px; font-size:0.8rem;" onclick="saveWord('${{word}}','${{tr}}')">+ Save Word</button>;
+}}
+function saveWord(word, tr) {{
+if (!state.savedWords.some(w => w.word === word)) {{
+state.savedWords.push({{ word, tr, mastered: false }});
+saveState();
+alert("${{word}}" saved to your vocabulary notebook!);
+}}
+}}
+function speakCurrentReading() {{ speak(currentStage.reading); }}
+function speakPrompt() {{ speak(currentStage.q[currentQIndex].prompt.replace("___", "blank")); }}
+function checkAnswer(idx) {{
+const qObj = currentStage.q[currentQIndex];
+const fb = document.getElementById("feedbackMsg");
+if (idx === qObj.ans) {{
+fb.style.color = "green";
+fb.textContent = "✅ Correct! +10 XP";
+state.xp += 10;
+saveState();
+setTimeout(() => {{
+currentQIndex++;
+if (currentQIndex < currentStage.q.length) {{
+renderQuestion();
+}} else {{
+finishStage();
+}}
+}}, 800);
+}} else {{
+fb.style.color = "red";
+fb.textContent = "❌ Incorrect! Saved to Mistake Review.";
+state.hearts = Math.max(1, state.hearts - 1);
+if (!state.mistakes.some(m => m.prompt === qObj.prompt)) {{
+state.mistakes.push(qObj);
+}}
+saveState();
+}}
+}}
+function finishStage() {{
+if (!state.completed.includes(currentStage.id)) state.completed.push(currentStage.id);
+if (currentStage.id === state.unlocked && state.unlocked < 40) state.unlocked++;
+state.xp += 50;
+saveState();
+if (currentStage.isBoss) {{
+document.getElementById("certStudent").textContent = state.name;
+document.getElementById("certDetail").textContent = has successfully mastered CEFR Level ${{currentStage.level}} (${{currentStage.title}}) with Oxford 3000™ vocabulary & grammar.;
+document.getElementById("certDate").textContent = "Issued on: " + new Date().toLocaleDateString();
+showTab("cert");
+}} else {{
+alert(🎉 Stage ${{currentStage.id}} Completed! +50 Bonus XP);
+showTab("map");
+}}
+}}
+function renderSaved(filter) {{
+const list = document.getElementById("savedList");
+const filtered = state.savedWords.filter(w => filter === "all" ? true : filter === "mastered" ? w.mastered : !w.mastered);
+if (!filtered.length) {{ list.innerHTML = "No words in this category yet. Click words inside Reading passages to save them!"; return; }}
+list.innerHTML = filtered.map((w, i) => <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #e2e8f0;"> <div><strong>${{w.word}}</strong> — ${{w.tr}} ${{w.mastered ? '🏅' : ''}}</div> <div style="display:flex; gap:6px;"> <button class="btn" style="padding:5px 10px;" onclick="speak('${{w.word}}')">🔊</button> <button class="btn btn-green" style="padding:5px 10px;" onclick="toggleMastered('${{w.word}}')">${{w.mastered ? 'Unmark' : 'Mastered'}}</button> </div> </div>).join("");
+}}
+function toggleMastered(word) {{
+const item = state.savedWords.find(w => w.word === word);
+if (item) item.mastered = !item.mastered;
+saveState();
+renderSaved("all");
+}}
+function exportSavedWords() {{
+if (!state.savedWords.length) return alert("No saved words to export.");
+const csv = "Word,Meaning,Status\n" + state.savedWords.map(w => ${{w.word}},${{w.tr}},${{w.mastered ? 'Mastered' : 'Learning'}}).join("\n");
+navigator.clipboard.writeText(csv);
+alert("Saved words copied to clipboard in CSV format!");
+}}
+function startSavedQuiz() {{
+if (state.savedWords.length < 2) return alert("Save at least 2 words from reading passages first!");
+const w = state.savedWords[Math.floor(Math.random() * state.savedWords.length)];
+const ans = prompt(What is the Turkish meaning of "${{w.word}}"?);
+if (ans && ans.toLowerCase().trim() === w.tr.toLowerCase().trim()) {{
+alert("✅ Correct! +15 XP");
+state.xp += 15;
+saveState();
+}} else {{
+alert(Correct answer: ${{w.tr}});
+}}
+}}
+function renderMistakes() {{
+const box = document.getElementById("mistakeContainer");
+if (!state.mistakes.length) {{ box.innerHTML = "Great job! You have no pending mistakes to review."; return; }}
+const m = state.mistakes[0];
+box.innerHTML = `
+Remaining Mistakes: ${{state.mistakes.length}}
+${{m.prompt}}
+
+${{m.opts.map((o, idx) => <button class="opt-btn" onclick="checkMistake(idx)">{{o}}</button>).join("")}}
+
+`;
+}}
+function checkMistake(idx) {{
+const m = state.mistakes[0];
+if (idx === m.ans) {{
+alert("✅ Fixed! Removed from Mistake Review (+10 XP).");
+state.mistakes.shift();
+state.xp += 10;
+saveState();
+renderMistakes();
+}} else {{
+alert("❌ Still incorrect. Try again!");
+}}
+}}
+function startPlacement() {{
+const pQs = [
+{{ q:"(A1) She ___ from Turkey.", opts:["am","is","are"], ans:1 }},
+{{ q:"(A2) We ___ to London last summer.", opts:["go","went","gone"], ans:1 }},
+{{ q:"(B1) If I ___ rich, I would travel the world.", opts:["am","was","were"], ans:2 }},
+{{ q:"(B2) Not only ___ the test, but she also got the highest score.", opts:["did she pass","she passed","passed she"], ans:0 }}
+];
+let score = 0;
+for (let i = 0; i < pQs.length; i++) {{
+const userAns = prompt(${{pQs[i].q}}\\n0: ${{pQs[i].opts[0]}}\\n1: ${{pQs[i].opts[1]}}\\n2: ${{pQs[i].opts[2]}}\\n(Enter 0, 1, or 2));
+if (parseInt(userAns) === pQs[i].ans) score++;
+}}
+let newUnlock = 1;
+let placed = "A1";
+if (score === 4) {{ newUnlock = 31; placed = "B2 (Stage 31)"; }}
+else if (score === 3) {{ newUnlock = 21; placed = "B1 (Stage 21)"; }}
+else if (score === 2) {{ newUnlock = 11; placed = "A2 (Stage 11)"; }}
+state.unlocked = Math.max(state.unlocked, newUnlock);
+saveState();
+document.getElementById("placementBox").innerHTML = <p><strong>Score: ${{score}}/4</strong> — You unlocked up to <strong>${{placed}}</strong>!</p><button class="btn btn-gold" onclick="showTab('map')">Go to Unlocked Stages</button>;
+}}
+function saveProfile() {{
+const val = document.getElementById("nameInput").value.trim();
+if (val) {{
+state.name = val;
+saveState();
+alert("Profile name updated!");
+}}
+}}
+function generateBackup() {{
+const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+document.getElementById("backupCodeBox").value = code;
+navigator.clipboard.writeText(code);
+alert("Backup code generated and copied to clipboard!");
+}}
+function loadBackup() {{
+try {{
+const code = document.getElementById("backupCodeBox").value.trim();
+const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+state = parsed;
+saveState();
+alert("Progress restored successfully!");
+showTab("map");
+}} catch (e) {{
+alert("Invalid backup code.");
+}}
+}}
+updateHeader();
+renderMap();
